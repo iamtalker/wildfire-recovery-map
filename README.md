@@ -37,7 +37,7 @@
 
 ## 다시 계산하기
 
-Python 3.14에서 확인했습니다. 약 3 GB를 내려받습니다.
+Python 3.14에서 확인했습니다. 작업 폴더가 6 GB쯤 됩니다.
 
 ```
 pip install -r analysis/requirements.txt
