@@ -21,6 +21,20 @@
 - 가장 심하게 탄 숲의 푸르름(NDVI)은 산불 전 0.85에서 2025년 여름 0.42로 떨어졌다가 2026년 여름 0.68로 올랐습니다.
 - **푸르러졌다고 숲이 돌아온 것은 아닙니다.** 잎과 가지의 물기를 나타내는 지수(NDMI)는 같은 곳에서 0.10으로, 안 탄 숲 0.38에 크게 못 미칩니다.
 
+## 더딘 곳은 앞으로 어떻게 될까
+
+2022년 3월 울진·삼척 산불을 같은 기준으로 재었습니다. 이 지도의 2026년 여름은 산불 뒤 두 번째 여름이므로, 울진의 두 번째 여름(2023)과 다섯 번째 여름(2026)을 견주었습니다.
+
+| 울진에서 두 번째 여름에 | 넓이 | 다섯 번째 여름에도(또는 새로) 더딤 | 많이 푸르러짐 |
+|---|---:|---:|---:|
+| 더디던 숲 | 1,345 ha | 35.8% | 19.0% |
+| 그 가운데 심하게 탄 숲(dNBR 0.66 이상) | 761 ha | 50.2% | 9.8% |
+| 더디지 않던 숲 | 4,028 ha | 2.8% | |
+
+- 다섯 번째 여름에 더딘 숲의 81%는 두 번째 여름에 이미 더디던 곳입니다. **지금 더딘 곳을 먼저 살펴볼 까닭이 됩니다.**
+- 심하게 탄 숲의 물기 지수(NDMI)는 다섯 번째 여름에도 0.07로, 안 탄 숲 0.38에 크게 못 미칩니다.
+- 울진 한 곳의 결과입니다. 울진은 두 번째 여름에 더딘 비율이 25%로 경북(8.4%)보다 높았습니다. 경북도 같으리라고 볼 수는 없고, 벌채와 조림의 영향은 가려내지 못했습니다.
+
 ## 쓸 수 있는 곳
 
 - 현장 조사나 복원 계획에서 먼저 살펴볼 후보를 고를 때
@@ -39,13 +53,14 @@
 
 ## 다시 계산하기
 
-Python 3.14에서 확인했습니다. 작업 폴더가 6 GB쯤 됩니다.
+Python 3.14에서 확인했습니다. 작업 폴더가 7 GB쯤 됩니다. 울진 계산(`uljin.py`)은 따로 돌릴 수 있고 1.2 GB쯤 받습니다.
 
 ```
 pip install -r analysis/requirements.txt
 python analysis/fetch.py work
 python analysis/analyze.py work
 python analysis/export.py work
+python analysis/uljin.py work/uljin
 python -m unittest discover test
 ```
 
@@ -53,7 +68,7 @@ python -m unittest discover test
 
 코드는 MIT입니다. `leaflet/`은 BSD-2-Clause인 Leaflet 1.9.4입니다. `data/`는 아래 자료를 가공한 것이며, 우리가 더한 부분은 CC BY 4.0입니다. 쓸 때는 아래 출처를 함께 적어 주세요.
 
-- Contains modified Copernicus Sentinel data 2024-2026 (Sentinel-2 L2A, Earth Search로 받음)
+- Contains modified Copernicus Sentinel data 2021-2026 (Sentinel-2 L2A, Earth Search로 받음)
 - © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium, CC BY 4.0
 - Copernicus DEM GLO-30: © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved
 - 본 데이터는 통계청 통계지리정보서비스(SGIS, https://sgis.kostat.go.kr)에서 공공누리 제1유형으로 개방한 행정동 경계를 가공한 것이며(가공: vuski/admdongkor, https://github.com/vuski/admdongkor), CC BY 4.0으로 배포됩니다.

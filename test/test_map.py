@@ -69,6 +69,22 @@ class Published(unittest.TestCase):
             rows = list(csv.reader(h))[1:]
         self.assertEqual([r[1] for r in rows], [p[0] for p in load('map.json')['patches']])
 
+    def test_uljin_numbers_in_text(self):
+        u = load('uljin.json')
+        a, b = u['직전 영상 2022년 2월 18일'], u['직전 영상 2021년 3월 25일']
+        text = {}
+        for f in ('index.html', 'README.md', 'docs/방법.md'):
+            with open(f'{ROOT}/{f}', encoding='utf-8') as h:
+                text[f] = h.read()
+        r, severe = a['결과'], a['탄 정도별']['0.66 이상']
+        still, late = '더디던 곳 중 여전히 더딤_%', '나중에 더딘 곳 중 처음부터 더디던 곳_%'
+        for v in (f"{r['두 번째 여름 더딤_ha']:,} ha", f"{r[still]:.0f}%가 여전히", f"{severe[still]:.0f}%가 여전히", f"{r[late]:.0f}%는"):
+            self.assertIn(v, text['index.html'])
+        for v in (f"{r[still]}%", f"{severe[still]}%", f"{r['판정한 숲_ha'] - r['두 번째 여름 더딤_ha']:,} ha", f"{r['더디지 않던 곳 중 더뎌짐_%']}%"):
+            self.assertIn(v, text['README.md'])
+        for p in (r, b['결과'], a['날씨를 보정하면'], *a['더딤 기준을 바꾸면'].values()):
+            self.assertIn(f"| {p['두 번째 여름 더딤_ha']:,} ha | {p[still]}% | {p[late]}% |", text['docs/방법.md'])
+
 
 if __name__ == '__main__':
     unittest.main()

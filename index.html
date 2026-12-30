@@ -70,6 +70,11 @@ footer { max-width: 1120px; margin: 40px auto 0; padding: 16px 20px 40px; border
 <div class="wrap"><table><thead><tr><th>위치</th><th>넓이</th><th>평균 경사</th><th>30도 이상 비율</th><th>푸르름 2024 → 2025 → 2026</th></tr></thead><tbody id="patches"></tbody></table></div>
 <p><button id="more" type="button">더 보기</button></p>
 
+<h2>더딘 곳은 앞으로 어떻게 될까</h2>
+<p>2022년 3월 울진·삼척 산불을 같은 기준으로 재어 보았습니다. 이 지도는 산불 뒤 두 번째 여름의 모습입니다. 울진에서 <strong>두 번째 여름에 더디던 숲 1,345 ha는 다섯 번째 여름에 36%가 여전히 더디고</strong>, 19%는 많이 푸르러졌습니다. 나머지는 그 중간입니다. 심하게 탄 곳만 보면 50%가 여전히 더딥니다.</p>
+<p>두 번째 여름에 더디지 않던 숲이 나중에 더뎌진 경우는 3%뿐이었습니다. 다섯 번째 여름에 더딘 숲의 81%는 두 번째 여름에 이미 더디던 곳입니다. 지금 더딘 곳을 먼저 살펴볼 까닭이 됩니다.</p>
+<p class="soft">울진 한 곳의 결과라서 경북도 같으리라고 볼 수는 없습니다. 울진은 두 번째 여름에 더딘 비율이 25%로 경북(8.4%)보다 높았습니다. 벌채와 조림의 영향도 가려내지 못했습니다.</p>
+
 <h2>읍면동별 현황</h2>
 <div class="wrap"><table><thead><tr><th>읍면동</th><th>판정한 탄 숲</th><th>더딤</th><th>더딤 비율</th><th>많이 푸르러짐 비율</th></tr></thead><tbody id="regions"></tbody></table></div>
 <p class="soft">판정한 탄 숲이 50 ha 이상인 곳만 보여 줍니다.</p>
@@ -78,7 +83,7 @@ footer { max-width: 1120px; margin: 40px auto 0; padding: 16px 20px 40px; border
 <p>유럽 위성 Sentinel-2의 같은 계절 영상을 해마다 비교했습니다. 푸르름은 식생지수(NDVI)이고, 1에 가까울수록 잎이 많습니다. 산불 구역 밖의 안 탄 숲을 함께 재어 해마다 다른 날씨의 영향을 살폈습니다.</p>
 <p>AI(Claude)가 만들었고, 전문가 검토와 현장 확인을 거치지 않았습니다. 산사태 위험이나 출입 안전을 판단하는 자료가 아닙니다. <a href="https://github.com/iamtalker/wildfire-recovery-map/blob/main/docs/%EB%B0%A9%EB%B2%95.md">계산 방법과 한계</a>를 공개했습니다.</p>
 </main>
-<footer>Contains modified Copernicus Sentinel data 2024-2026. 산림 구분: © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium (CC BY 4.0). 고도: Copernicus DEM GLO-30, © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. 행정 경계: 통계청 SGIS(공공누리 제1유형)를 vuski/admdongkor가 가공(CC BY 4.0). <a href="https://github.com/iamtalker/wildfire-recovery-map">코드와 자료</a></footer>
+<footer>Contains modified Copernicus Sentinel data 2021-2026. 산림 구분: © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium (CC BY 4.0). 고도: Copernicus DEM GLO-30, © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. 행정 경계: 통계청 SGIS(공공누리 제1유형)를 vuski/admdongkor가 가공(CC BY 4.0). <a href="https://github.com/iamtalker/wildfire-recovery-map">코드와 자료</a></footer>
 <script src="leaflet/leaflet.js"></script>
 <script>
 const $ = id => document.getElementById(id);
