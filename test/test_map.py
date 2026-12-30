@@ -69,21 +69,27 @@ class Published(unittest.TestCase):
             rows = list(csv.reader(h))[1:]
         self.assertEqual([r[1] for r in rows], [p[0] for p in load('map.json')['patches']])
 
-    def test_uljin_numbers_in_text(self):
-        u = load('uljin.json')
-        a, b = u['직전 영상 2022년 2월 18일'], u['직전 영상 2021년 3월 25일']
+    def test_earlier_fires_in_text(self):
         text = {}
         for f in ('index.html', 'README.md', 'docs/방법.md'):
             with open(f'{ROOT}/{f}', encoding='utf-8') as h:
                 text[f] = h.read()
-        r, severe = a['결과'], a['탄 정도별']['0.66 이상']
-        still, late = '더디던 곳 중 여전히 더딤_%', '나중에 더딘 곳 중 처음부터 더디던 곳_%'
-        for v in (f"{r['두 번째 여름 더딤_ha']:,} ha", f"{r[still]:.0f}%가 여전히", f"{severe[still]:.0f}%가 여전히", f"{r[late]:.0f}%는"):
-            self.assertIn(v, text['index.html'])
-        for v in (f"{r[still]}%", f"{severe[still]}%", f"{r['판정한 숲_ha'] - r['두 번째 여름 더딤_ha']:,} ha", f"{r['더디지 않던 곳 중 더뎌짐_%']}%"):
-            self.assertIn(v, text['README.md'])
-        for p in (r, b['결과'], a['날씨를 보정하면'], *a['더딤 기준을 바꾸면'].values()):
-            self.assertIn(f"| {p['두 번째 여름 더딤_ha']:,} ha | {p[still]}% | {p[late]}% |", text['docs/방법.md'])
+        early, still, new, late = '두 번째 여름 더딤_ha', '더디던 곳 중 여전히 더딤_%', '더디지 않던 곳 중 더뎌짐_%', '나중에 더딘 곳 중 처음부터 더디던 곳_%'
+        both = []
+        for name in ('uljin', 'donghae'):
+            u = load(name + '.json')
+            a, b = u['직전 영상 2022년 2월 18일'], u['직전 영상 2021년 3월 25일']
+            r = a['결과']
+            both.append(r)
+            self.assertIn(f"<td>{r[early]:,} ha</td><td>{r[still]}%</td><td>{r[new]}%</td>", text['index.html'])
+            self.assertIn(f"{r[late]:.0f}%였", text['index.html'])
+            for f in ('index.html', 'README.md'):
+                self.assertIn(f"{r[still] / r[new]:.0f}배", text[f])
+            for p in (r, b['결과'], a['날씨를 보정하면'], *a['더딤 기준을 바꾸면'].values()):
+                self.assertIn(f"| {p[early]:,} ha | {p[still]}% | {p[late]}% |", text['docs/방법.md'])
+                self.assertGreaterEqual(p[still] / p[new], 9)  # '기준을 바꿔도 9배 이상'
+        for key, unit in (('판정한 숲_ha', ' ha'), (early, ' ha'), (still, '%'), ('더디던 곳 중 많이 푸르러짐_%', '%'), (new, '%'), (late, '%')):
+            self.assertIn('| ' + ' | '.join(f'{r[key]:,}{unit}' for r in both) + ' |', text['README.md'])
 
 
 if __name__ == '__main__':

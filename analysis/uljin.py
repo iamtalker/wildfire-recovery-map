@@ -1,17 +1,22 @@
-"""2022년 3월 울진·삼척 산불에서, 두 번째 여름(2023)에 더디던 숲이 다섯 번째 여름(2026)에 어떻게 됐는지 계산한다.
-사용: python analysis/uljin.py work/uljin   (data/uljin.json을 만든다. 받는 자료는 1.2 GB쯤)"""
-import json, os, sys, urllib.request, warnings
+"""2022년 3월 울진·삼척 산불과 강릉 옥계·동해 산불에서, 두 번째 여름(2023)에 더디던 숲이 다섯 번째 여름(2026)에 어떻게 됐는지 계산한다.
+사용: python analysis/uljin.py work/uljin uljin   (data/uljin.json을 만든다. 받는 자료는 1.2 GB쯤)
+      python analysis/uljin.py work/donghae donghae"""
+import json, os, sys, urllib.error, warnings
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 from scipy import ndimage as ni
 import common as C
 import fetch
 
-# 같은 함수를 울진 범위에서 쓴다
-C.BOUNDS = fetch.BOUNDS = (514000, 4088000, 542000, 4124000)
-C.W = fetch.W = W = 1400
-C.H = fetch.H = H = 1800
-C.TILES = ('52SEG', '52SEF')
+# 산불마다 범위, 위성 타일, 숲 구분 타일만 다르고 영상 날짜와 기준은 같다
+FIRES = {
+    'uljin': ((514000, 4088000, 542000, 4124000), ('52SEG', '52SEF'), ('N36E129',)),
+    'donghae': ((494000, 4140000, 516000, 4170000), ('52SEG', '52SDG'), ('N36E129', 'N36E126')),
+}
+FIRE = sys.argv[2]
+C.BOUNDS, C.TILES, COVER = FIRES[FIRE]
+C.W, C.H = (C.BOUNDS[2] - C.BOUNDS[0]) // C.RES, (C.BOUNDS[3] - C.BOUNDS[1]) // C.RES
+fetch.BOUNDS, fetch.W, fetch.H = C.BOUNDS, C.W, C.H
 BEFORE = {'2022년 2월 18일': 'S2B_20220218', '2021년 3월 25일': 'S2B_20210325'}
 AFTER = 'S2A_20220404'
 SUMMER = {
@@ -35,12 +40,20 @@ def get(work):
             i = C.item_id(s, t)
             todo = [(f'{work}/data/{i}_{b}.npy', b) for b in bands.split(',')]
             if any(not os.path.exists(p) for p, _ in todo):
-                it = fetch.item(i)
+                try:
+                    it = fetch.item(i)
+                except urllib.error.HTTPError as e:
+                    if e.code != 404:
+                        raise
+                    print('영상 없음', i)  # 그날 이 타일이 찍히지 않았다. 빈 값으로 둔다.
+                    for p, b in todo:
+                        fetch.save(p, np.zeros((C.H, C.W), 'uint8' if b == 'scl' else 'uint16'))
+                    continue
                 jobs += [(p, it, b) for p, b in todo]
     with ThreadPoolExecutor(12) as ex:
         list(ex.map(fetch.band, jobs))
     if not os.path.exists(work + '/landcover.npy'):
-        fetch.save(work + '/landcover.npy', fetch.on_grid([fetch.WORLDCOVER % 'N36E129'], fetch.Resampling.mode))
+        fetch.save(work + '/landcover.npy', fetch.on_grid([fetch.WORLDCOVER % t for t in COVER], fetch.Resampling.mode))
 
 
 def main(work):
@@ -91,7 +104,7 @@ def main(work):
         part['여름 중앙값'] = {nm: {str(y): {k: round(mid(summer[y][b], m), 3) for k, m in (('안 탄 숲', control), ('0.66 이상', severe), ('두 번째 여름에 더디던 숲', early))}
                                for y in SUMMER} for b, nm in enumerate(('NDVI', 'NDMI'))}
     here = os.path.dirname(os.path.abspath(__file__))
-    with open(here + '/../data/uljin.json', 'w', encoding='utf-8') as f:
+    with open(here + f'/../data/{FIRE}.json', 'w', encoding='utf-8') as f:
         json.dump(out, f, ensure_ascii=False, indent=1)
     print(json.dumps(out, ensure_ascii=False, indent=1))
 
